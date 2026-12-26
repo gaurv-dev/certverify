@@ -49,4 +49,19 @@ public class Event {
     public void setEventDate(String eventDate) {
         this.eventDate = eventDate;
     }
+
+    public void setOrganizerId(String id) {
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getOrganizerId() {
+        return organizerId;
+    }
 }
