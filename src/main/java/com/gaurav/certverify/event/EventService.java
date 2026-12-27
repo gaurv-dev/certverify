@@ -24,10 +24,7 @@ public class EventService {
 
         Event event = new Event();
         event.setOrganizerId(organizer.getId());
-        event.setTitle(request.getTitle().trim());
-        event.setIssuerName(request.getIssuerName().trim());
-        event.setEventDate(request.getEventDate());
-        event.setDescription(request.getDescription());
+        applyRequest(event, request);
 
         return toResponse(eventRepository.save(event));
     }
@@ -41,10 +38,18 @@ public class EventService {
     }
 
     public EventResponse get(String email, String eventId) {
-        Organizer organizer = findOrganizer(email);
-        Event event = eventRepository.findByIdAndOrganizerId(eventId, organizer.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
-        return toResponse(event);
+        return toResponse(findOwnedEvent(email, eventId));
+    }
+
+    public EventResponse update(String email, String eventId, EventRequest request) {
+        Event event = findOwnedEvent(email, eventId);
+        applyRequest(event, request);
+        return toResponse(eventRepository.save(event));
+    }
+
+    public void delete(String email, String eventId) {
+        Event event = findOwnedEvent(email, eventId);
+        eventRepository.delete(event);
     }
 
     private Organizer findOrganizer(String email) {
@@ -52,8 +57,21 @@ public class EventService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Organizer not found"));
     }
 
+    private Event findOwnedEvent(String email, String eventId) {
+        Organizer organizer = findOrganizer(email);
+        return eventRepository.findByIdAndOrganizerId(eventId, organizer.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
+    }
+
     private EventResponse toResponse(Event e) {
         return new EventResponse(e.getId(), e.getTitle(), e.getIssuerName(),
                 e.getEventDate(), e.getDescription());
+    }
+
+    private void applyRequest(Event event, EventRequest request) {
+        event.setTitle(request.getTitle().trim());
+        event.setIssuerName(request.getIssuerName().trim());
+        event.setEventDate(request.getEventDate());
+        event.setDescription(request.getDescription());
     }
 }
