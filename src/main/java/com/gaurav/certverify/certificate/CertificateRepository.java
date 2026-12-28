@@ -11,6 +11,6 @@ Optional<Certificate>findByCode(String code);
 
 boolean existsByCode(String code);
 List<Certificate> findByEventIdOrderByIssuedAtDesc(String eventId);
-long countAllByEventId(String eventId);
+long countByEventId(String eventId);
 
 }
